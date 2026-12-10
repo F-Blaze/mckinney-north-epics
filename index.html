@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>McKinney North EPICS</title>
+<meta name="claude:search" content="A one-page club website for a high school engineering service club modeled on EPICS. Visitors read what the club does, its leadership roles, upcoming timeline and meeting details, then follow a sign-up link. Dark animated aurora background with split-text hero, spotlight cards, count-up stats and tilt cards, in the style of React Bits components.">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<style>
+  :root{
+    --bg:#05070f; --panel:rgba(255,255,255,.04); --line:rgba(255,255,255,.09);
+    --text:#e9ecf5; --muted:#8b93a8; --cyan:#3ee6ff; --amber:#ffb547; --violet:#8b5cff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.6;overflow-x:hidden}
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif;letter-spacing:-.02em;line-height:1.1}
+  a{color:inherit}
+  #bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+  #spark{position:fixed;inset:0;z-index:50;pointer-events:none}
+  main{position:relative;z-index:1}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  section{padding:110px 0}
+  .eyebrow{font:500 12px/1 'Space Grotesk';letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);margin-bottom:18px}
+  h2{font-size:clamp(32px,4.4vw,52px);margin-bottom:18px}
+  .lead{color:var(--muted);font-size:18px;max-width:640px}
+
+  /* nav */
+  nav{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:20;display:flex;gap:4px;padding:6px;border:1px solid var(--line);border-radius:999px;background:rgba(5,7,15,.6);backdrop-filter:blur(14px)}
+  nav a{text-decoration:none;font-size:13px;padding:8px 14px;border-radius:999px;color:var(--muted);transition:.25s}
+  nav a:hover{color:var(--text);background:rgba(255,255,255,.07)}
+
+  /* hero */
+  .hero{min-height:100vh;display:flex;align-items:center;padding-top:80px}
+  .badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--muted);background:var(--panel);margin-bottom:28px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 12px var(--amber);animation:pulse 1.8s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  .hero h1{font-size:clamp(52px,10vw,128px);font-weight:700}
+  .split span{display:inline-block;opacity:0;transform:translateY(60px) rotate(6deg);filter:blur(8px);animation:rise .9s cubic-bezier(.2,.8,.2,1) forwards}
+  @keyframes rise{to{opacity:1;transform:none;filter:none}}
+  .split.grad{background:none;color:inherit}
+  .split.grad span{background:linear-gradient(100deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.02em}
+  .split.grad span:nth-child(n+4){background:linear-gradient(100deg,var(--violet),var(--amber));-webkit-background-clip:text;background-clip:text}
+  .grad{background:linear-gradient(100deg,var(--cyan),var(--violet) 55%,var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .shiny{display:inline-block;margin-top:26px;font-size:clamp(17px,2vw,21px);max-width:680px;
+    background:linear-gradient(110deg,#8b93a8 40%,#fff 50%,#8b93a8 60%);background-size:220% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4.5s linear infinite}
+  @keyframes shine{from{background-position:120% 0}to{background-position:-120% 0}}
+  .ctas{display:flex;gap:14px;margin-top:40px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:14px;font-weight:600;text-decoration:none;transition:transform .2s ease-out, box-shadow .3s}
+  .btn.primary{background:linear-gradient(120deg,var(--cyan),var(--violet));color:#05070f;box-shadow:0 10px 40px -10px rgba(62,230,255,.6)}
+  .btn.ghost{border:1px solid var(--line);background:var(--panel)}
+
+  /* marquee */
+  .marquee{overflow:hidden;border-block:1px solid var(--line);padding:22px 0;background:rgba(255,255,255,.015);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+  .track{display:flex;gap:46px;width:max-content;animation:scroll 38s linear infinite;font:500 22px 'Space Grotesk';color:var(--muted)}
+  .track span::after{content:'✦';margin-left:46px;color:var(--cyan)}
+  @keyframes scroll{to{transform:translateX(-50%)}}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px}
+  .stat{padding:28px;border:1px solid var(--line);border-radius:20px;background:var(--panel)}
+  .stat b{display:block;font:700 48px/1 'Space Grotesk'}
+  .stat small{color:var(--muted);font-size:14px}
+
+  /* spotlight cards */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:56px}
+  .spot{position:relative;overflow:hidden;padding:30px;border:1px solid var(--line);border-radius:22px;background:var(--panel);min-height:200px;transition:border-color .3s, transform .3s}
+  .spot::before{content:'';position:absolute;inset:0;background:radial-gradient(420px circle at var(--x,50%) var(--y,50%),rgba(62,230,255,.16),transparent 45%);opacity:0;transition:opacity .4s}
+  .spot:hover::before{opacity:1}
+  .spot:hover{border-color:rgba(62,230,255,.35);transform:translateY(-4px)}
+  .spot .ic{font-size:28px;margin-bottom:18px}
+  .spot h3{font-size:21px;margin-bottom:8px}
+  .spot p{color:var(--muted);font-size:15px}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(40px);filter:blur(6px);transition:opacity .9s, transform .9s cubic-bezier(.2,.8,.2,1), filter .9s}
+  .reveal.in{opacity:1;transform:none;filter:none}
+
+  /* how it works */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px;counter-reset:s}
+  .step{padding:26px;border-top:2px solid var(--line);position:relative}
+  .step::before{counter-increment:s;content:'0' counter(s);font:700 14px 'Space Grotesk';color:var(--amber);display:block;margin-bottom:14px}
+  .step h3{font-size:19px;margin-bottom:8px}
+  .step p{color:var(--muted);font-size:15px}
+
+  /* roles (tilt) */
+  .roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:56px;perspective:900px}
+  .role{padding:26px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(139,92,255,.09),rgba(255,255,255,.02));transform-style:preserve-3d;transition:transform .15s ease-out}
+  .role .tag{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--violet);font-weight:600}
+  .role h3{font-size:20px;margin:10px 0 6px}
+  .role .who{font-size:14px;color:var(--amber);margin-bottom:10px;font-weight:500}
+  .role p{color:var(--muted);font-size:14px}
+
+  /* timeline */
+  .tl{margin-top:56px;position:relative;padding-left:34px}
+  .tl::before{content:'';position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--cyan),var(--violet),transparent)}
+  .ev{position:relative;padding:0 0 38px}
+  .ev::before{content:'';position:absolute;left:-32px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--cyan);box-shadow:0 0 16px var(--cyan)}
+  .ev time{font:600 13px 'Space Grotesk';color:var(--cyan);letter-spacing:.1em}
+  .ev h3{font-size:22px;margin:4px 0 6px}
+  .ev p{color:var(--muted);max-width:620px}
+
+  /* info */
+  .info{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin-top:56px}
+  .box{padding:32px;border:1px solid var(--line);border-radius:22px;background:var(--panel)}
+  .kv{display:flex;justify-content:space-between;gap:20px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .kv:last-child{border:0}
+  .kv span{color:var(--muted)}
+  .kv b{text-align:right;font-weight:500}
+  .note{font-size:14px;color:var(--muted);margin-top:16px}
+
+  /* join */
+  .join{text-align:center;padding:140px 0}
+  .join h2{font-size:clamp(40px,6vw,78px)}
+  .join .lead{margin:0 auto}
+  .join .ctas{justify-content:center}
+  footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:13px;text-align:center}
+
+  @media (max-width:860px){
+    .stats,.steps{grid-template-columns:repeat(2,1fr)}
+    .grid,.info{grid-template-columns:1fr}
+    nav a:nth-child(n+4){display:none}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.split span,.reveal{opacity:1;transform:none;filter:none}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<canvas id="spark"></canvas>
+<div id="root"></div>
+
+<script>
+const html = htm.bind(React.createElement);
+const { useEffect, useRef, useState } = React;
+const FORM = "https://docs.google.com/forms/d/e/1FAIpQLScMlHsHLspc2ah_1zZWv-UvLUDjShm9H3hRnQuyGs99rvkAcw/viewform";
+
+/* ---------- ReactBits-style: Aurora + Particles background ---------- */
+function useAurora(){
+  useEffect(()=>{
+    const c=document.getElementById('bg'), x=c.getContext('2d');
+    let w,h,raf,t=0; const dpr=Math.min(devicePixelRatio||1,2);
+    const pts=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),v:.0002+Math.random()*.0005,r:Math.random()*1.4+.3}));
+    const blobs=[['62,230,255',.25,.2],['139,92,255',.75,.3],['255,181,71',.5,.85]];
+    const resize=()=>{w=c.width=innerWidth*dpr;h=c.height=innerHeight*dpr;c.style.width=innerWidth+'px';c.style.height=innerHeight+'px'};
+    resize(); addEventListener('resize',resize);
+    const loop=()=>{
+      t+=.004; x.clearRect(0,0,w,h);
+      blobs.forEach(([col,bx,by],i)=>{
+        const cx=(bx+Math.sin(t+i*2)*.12)*w, cy=(by+Math.cos(t*.8+i)*.1)*h, r=Math.max(w,h)*.42;
+        const g=x.createRadialGradient(cx,cy,0,cx,cy,r);
+        g.addColorStop(0,`rgba(${col},.16)`); g.addColorStop(1,`rgba(${col},0)`);
+        x.fillStyle=g; x.fillRect(0,0,w,h);
+      });
+      x.fillStyle='rgba(255,255,255,.55)';
+      pts.forEach(p=>{p.y-=p.v; if(p.y<0){p.y=1;p.x=Math.random()}
+        x.beginPath(); x.arc(p.x*w,p.y*h,p.r*dpr,0,7); x.fill();});
+      raf=requestAnimationFrame(loop);
+    };
+    loop(); return ()=>cancelAnimationFrame(raf);
+  },[]);
+}
+
+/* ---------- ReactBits-style: ClickSpark ---------- */
+function useClickSpark(){
+  useEffect(()=>{
+    const c=document.getElementById('spark'), x=c.getContext('2d'); let sparks=[];
+    const rs=()=>{c.width=innerWidth;c.height=innerHeight}; rs(); addEventListener('resize',rs);
+    addEventListener('click',e=>{for(let i=0;i<10;i++)sparks.push({x:e.clientX,y:e.clientY,a:i/10*Math.PI*2,s:performance.now()})});
+    const loop=n=>{x.clearRect(0,0,c.width,c.height);
+      sparks=sparks.filter(s=>{const p=(n-s.s)/450; if(p>=1)return false;
+        const d=p*34, l=12*(1-p); x.strokeStyle=`rgba(62,230,255,${1-p})`; x.lineWidth=2; x.beginPath();
+        x.moveTo(s.x+Math.cos(s.a)*d,s.y+Math.sin(s.a)*d); x.lineTo(s.x+Math.cos(s.a)*(d+l),s.y+Math.sin(s.a)*(d+l)); x.stroke(); return true;});
+      requestAnimationFrame(loop)}; requestAnimationFrame(loop);
+  },[]);
+}
+
+/* ---------- ReactBits-style: ScrollReveal / AnimatedContent ---------- */
+function Reveal({children,delay=0,as='div',cls=''}){
+  const r=useRef();
+  useEffect(()=>{const io=new IntersectionObserver(([e])=>{if(e.isIntersecting){r.current.classList.add('in');io.disconnect()}},{threshold:.15});io.observe(r.current);return()=>io.disconnect()},[]);
+  return React.createElement(as,{ref:r,className:'reveal '+cls,style:{transitionDelay:delay+'ms'}},children);
+}
+
+/* ---------- ReactBits-style: SplitText ---------- */
+const SplitText=({text,start=0,cls=''})=>html`<span class=${'split '+cls}>${[...text].map((ch,i)=>html`<span key=${i} style=${{animationDelay:start+i*45+'ms'}}>${ch===' '?' ':ch}</span>`)}</span>`;
+
+/* ---------- ReactBits-style: CountUp ---------- */
+function CountUp({to,prefix='',suffix=''}){
+  const [v,setV]=useState(0); const r=useRef();
+  useEffect(()=>{const io=new IntersectionObserver(([e])=>{if(!e.isIntersecting)return;io.disconnect();
+    const s=performance.now(); const f=n=>{const p=Math.min((n-s)/1600,1); setV(Math.round(to*(1-Math.pow(1-p,3)))); if(p<1)requestAnimationFrame(f)}; requestAnimationFrame(f)});
+    io.observe(r.current); return()=>io.disconnect()},[]);
+  return html`<b ref=${r}>${prefix}${v}${suffix}</b>`;
+}
+
+/* ---------- ReactBits-style: SpotlightCard ---------- */
+const Spot=({ic,title,body})=>html`<div class="spot" onMouseMove=${e=>{const b=e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty('--x',e.clientX-b.left+'px');e.currentTarget.style.setProperty('--y',e.clientY-b.top+'px')}}>
+  <div class="ic">${ic}</div><h3>${title}</h3><p>${body}</p></div>`;
+
+/* ---------- ReactBits-style: TiltedCard ---------- */
+const Tilt=({tag,title,who,body})=>html`<div class="role"
+  onMouseMove=${e=>{const b=e.currentTarget.getBoundingClientRect(),px=(e.clientX-b.left)/b.width-.5,py=(e.clientY-b.top)/b.height-.5;e.currentTarget.style.transform=`rotateY(${px*12}deg) rotateX(${-py*12}deg) scale(1.03)`}}
+  onMouseLeave=${e=>e.currentTarget.style.transform=''}>
+  <div class="tag">${tag}</div><h3>${title}</h3>${who&&html`<div class="who">${who}</div>`}<p>${body}</p></div>`;
+
+/* ---------- ReactBits-style: Magnet ---------- */
+const Magnet=({href,cls,children})=>html`<a class=${'btn '+cls} href=${href} target="_blank" rel="noopener"
+  onMouseMove=${e=>{const b=e.currentTarget.getBoundingClientRect();e.currentTarget.style.transform=`translate(${(e.clientX-b.left-b.width/2)*.25}px,${(e.clientY-b.top-b.height/2)*.35}px)`}}
+  onMouseLeave=${e=>e.currentTarget.style.transform=''}>${children}</a>`;
+
+const skills=['3D Printing','Laser Cutting','CAD & 3D Modeling','App Development','Sensors & Electronics','Accessible Design','Project Budgets','Sponsorship Pitches','Graphic Design','Social Media'];
+
+const doItems=[
+  ['🛠️','Build real inventions','Design and deliver working devices for teachers, school staff and community groups — free of charge to them.'],
+  ['🖨️','Run the machines','Get hands-on with 3D printers and laser cutters to turn CAD models into physical prototypes.'],
+  ['💻','Code apps & sensors','Write software for apps and sensor-driven hardware that solves a real client’s problem.'],
+  ['♿','Design for accessibility','Create classroom and accessibility aids for people with disabilities.'],
+  ['📈','Run it like a business','Manage budgets and deadlines, pitch local businesses for sponsorships, and meet community leaders.'],
+  ['🎨','Tell the story','Design graphics and logos, shoot project videos and run the club’s social media.'],
+];
+
+const roles=[
+  ['Leadership','Executive Officer','Hannish Reddy Duddikunta','Leads meetings, coordinates teams and team leads, oversees client communication and pitches in on projects.'],
+  ['Leadership','Technical Officer','Sean Chaney','Manages the club’s digital infrastructure, hardware and software tools, and trains members.'],
+  ['Elected 1/21','Client Service Officer','','Works with clients to define project scope and limits, and confirms final deliverables meet expectations.'],
+  ['Elected 1/21','Financial Officer','','Manages budgets, keeps projects affordable and doable, and reports to leadership.'],
+  ['Elected 1/21','Secretary','','Keeps official records and meeting minutes, and handles internal communication and paperwork.'],
+  ['Elected 1/21','Social Media Manager','','Runs EPICS social profiles and makes videos promoting the club and its projects.'],
+  ['Appointed by teams','Team Leads','','Handle day-to-day project problems, assign tasks, mentor teammates and report progress.'],
+];
+
+function App(){
+  useAurora(); useClickSpark();
+  return html`
+  <nav><a href="#about">About</a><a href="#do">What we do</a><a href="#roles">Team</a><a href="#timeline">Timeline</a><a href="#info">Info</a></nav>
+  <main>
+    <header class="hero"><div class="wrap">
+      <div class="badge"><span class="dot"></span>Launching January 2027 · McKinney North High School</div>
+      <h1><${SplitText} text="North" /> <br/><${SplitText} text="EPICS" start=${300} cls="grad" /></h1>
+      <p class="shiny">Engineering Projects in Community Service — students designing, building and delivering real solutions for real people.</p>
+      <div class="ctas">
+        <${Magnet} href=${FORM} cls="primary">Join the club →<//>
+        <a class="btn ghost" href="#about">Learn more</a>
+      </div>
+    </div></header>
+
+    <div class="marquee"><div class="track">${[...skills,...skills].map((s,i)=>html`<span key=${i}>${s}</span>`)}</div></div>
+
+    <section id="about"><div class="wrap">
+      <${Reveal}><div class="eyebrow">About</div><h2>Engineering that <span class="grad">ships.</span></h2>
+      <p class="lead">North EPICS gives students hands-on engineering experience by building things that real teachers, staff and community organizations actually need. It’s modeled on Purdue University’s EPICS program and supports the school’s STEM and CTE pathways.</p><//>
+      <div class="stats">
+        <${Reveal} cls="stat" delay=${0}><${CountUp} to=${18} /><small>students signed up so far</small><//>
+        <${Reveal} cls="stat" delay=${100}><${CountUp} to=${7} /><small>leadership roles</small><//>
+        <${Reveal} cls="stat" delay=${200}><${CountUp} to=${1} suffix="×" /><small>meeting every week</small><//>
+        <${Reveal} cls="stat" delay=${300}><${CountUp} to=${0} prefix="$" /><small>cost to our clients</small><//>
+      </div>
+    </div></section>
+
+    <section id="do"><div class="wrap">
+      <${Reveal}><div class="eyebrow">What you’ll do</div><h2>Pick your lane. Build something real.</h2>
+      <p class="lead">Every member contributes to a real client project — choose the work that fits you.</p><//>
+      <div class="grid">${doItems.map(([ic,t,b],i)=>html`<${Reveal} key=${i} delay=${i*80}><${Spot} ic=${ic} title=${t} body=${b} /><//>`)}</div>
+    </div></section>
+
+    <section><div class="wrap">
+      <${Reveal}><div class="eyebrow">How it works</div><h2>From a real need to a real deliverable.</h2><//>
+      <div class="steps">
+        ${[['Find a client','Teachers, staff or community groups bring a real problem.'],['Scope it','Client Service defines limits, budget and deadlines.'],['Build it','Teams prototype with CAD, code, electronics and fabrication.'],['Deliver it','Hand off a working solution — and document it.']]
+          .map(([t,b],i)=>html`<${Reveal} cls="step" key=${i} delay=${i*100}><h3>${t}</h3><p>${b}</p><//>`)}
+      </div>
+    </div></section>
+
+    <section id="roles"><div class="wrap">
+      <${Reveal}><div class="eyebrow">Leadership</div><h2>The team behind the builds.</h2>
+      <p class="lead">Founded by two students. Remaining officers are elected by members, and team leads are appointed by their teams.</p><//>
+      <div class="roles">${roles.map(([tag,t,w,b],i)=>html`<${Reveal} key=${i} delay=${i*60}><${Tilt} tag=${tag} title=${t} who=${w} body=${b} /><//>`)}</div>
+    </div></section>
+
+    <section id="timeline"><div class="wrap">
+      <${Reveal}><div class="eyebrow">Timeline</div><h2>What’s coming up.</h2><//>
+      <div class="tl">
+        ${[['DEC 11, 2026','Club application submitted','Application, bylaws, member list and sponsor form go to McKinney ISD for approval.'],
+           ['JAN 8, 2027','Approval notification','The district announces approved clubs.'],
+           ['JAN 11, 2027','Club officially starts','Bylaws take effect.'],
+           ['JAN 14, 2027','Intro meeting','Hannish and Sean introduce the club and answer questions. Officer interest forms and parental consent forms go out.'],
+           ['JAN 21, 2027','Elections & officer intros','Official voting for officers and team leads.']]
+          .map(([d,t,b],i)=>html`<${Reveal} cls="ev" key=${i} delay=${i*80}><time>${d}</time><h3>${t}</h3><p>${b}</p><//>`)}
+      </div>
+    </div></section>
+
+    <section id="info"><div class="wrap">
+      <${Reveal}><div class="eyebrow">Club info</div><h2>The details.</h2><//>
+      <div class="info">
+        <${Reveal} cls="box">
+          <div class="kv"><span>Meetings</span><b>Thursdays · 2:50 p.m.</b></div>
+          <div class="kv"><span>Location</span><b>Room F208</b></div>
+          <div class="kv"><span>Faculty sponsor</span><b>Mr. Bryce O’Donnell</b></div>
+          <div class="kv"><span>Who can join</span><b>All grade levels</b></div>
+          <div class="kv"><span>School year</span><b>2026–2027</b></div>
+        <//>
+        <${Reveal} cls="box" delay=${120}>
+          <h3 style=${{fontSize:'21px',marginBottom:'12px'}}>Before you join</h3>
+          <p class="note">• A signed parental consent form must be on file before you can participate.</p>
+          <p class="note">• Members keep good academic and disciplinary standing.</p>
+          <p class="note">• A faculty sponsor attends every meeting; students plan and run them.</p>
+          <p class="note">• North EPICS is modeled on Purdue’s EPICS program and is not yet an officially affiliated EPICS team.</p>
+        <//>
+      </div>
+    </div></section>
+
+    <section class="join"><div class="wrap">
+      <${Reveal}><h2>Build something <span class="grad">that matters.</span></h2>
+      <p class="lead">Sign up now and come to the intro meeting on January 14.</p>
+      <div class="ctas"><${Magnet} href=${FORM} cls="primary">Sign up for North EPICS →<//></div><//>
+    </div></section>
+  </main>
+  <footer>McKinney North EPICS · Engineering Projects in Community Service · 2026–2027</footer>`;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
+</script>
+</body>
+</html>
